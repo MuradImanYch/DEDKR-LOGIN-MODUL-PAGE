@@ -1,0 +1,337 @@
+/* ── Sol panelin slaydları: arxiv (qızılı) ↔ ümumi sərhədlər (yaşıl) ──
+   Kartın, sahələrin və düymənin rəngləri bu dəyişənlərdən gəlir. @property ilə qeydiyyatdan keçdiyi
+   üçün slayd dəyişəndə rəng birdən yox, yumşaq keçir. */
+@property --lg-accent { syntax: '<color>'; inherits: true; initial-value: #e9c98f; }
+@property --lg-light { syntax: '<color>'; inherits: true; initial-value: #f6e7c8; }
+@property --lg-deep { syntax: '<color>'; inherits: true; initial-value: #c9954e; }
+@property --lg-highlight { syntax: '<color>'; inherits: true; initial-value: #fff3d6; }
+@property --lg-btn-from { syntax: '<color>'; inherits: true; initial-value: #ecd09b; }
+@property --lg-btn-text { syntax: '<color>'; inherits: true; initial-value: #2b1e12; }
+
+.login-theme {
+  --lg-accent: #e9c98f;
+  --lg-light: #f6e7c8;
+  --lg-deep: #c9954e;
+  --lg-highlight: #fff3d6;
+  --lg-btn-from: #ecd09b;
+  --lg-btn-text: #2b1e12;
+  transition:
+    --lg-accent 1.4s ease,
+    --lg-light 1.4s ease,
+    --lg-deep 1.4s ease,
+    --lg-highlight 1.4s ease,
+    --lg-btn-from 1.4s ease,
+    --lg-btn-text 1.4s ease,
+    background-color 1.4s ease;
+}
+.login-theme[data-slide='boundaries'] {
+  --lg-accent: #b7da8a;
+  --lg-light: #e6f3d3;
+  --lg-deep: #5f9238;
+  --lg-highlight: #f2fbe4;
+  --lg-btn-from: #d3e9ad;
+  --lg-btn-text: #13230a;
+}
+
+/* Fon şəkilləri üst-üstə durur, aktiv olan yavaş-yavaş görünür və çox yüngül yaxınlaşır */
+.login-slide-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 1.4s ease,
+    transform 8s ease-out;
+  pointer-events: none;
+}
+.login-slide-bg.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Sağ paneldə modulun adı — slaydla birlikdə dəyişir */
+.login-slide-title {
+  transition:
+    opacity 0.9s ease,
+    filter 0.9s ease;
+}
+.login-slide-title[data-active='false'] {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Sağ panel: modul adları — aktiv olan tam rəngdə, altından xətt çəkilir (soldan sağa) */
+.login-module-title {
+  opacity: 0.4;
+  transition: opacity 0.6s ease;
+}
+.login-module-title[data-active='true'] {
+  opacity: 1;
+}
+.login-module-text {
+  position: relative;
+  padding-bottom: 12px;
+}
+.login-module-text::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--module-line, #e3c27d);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.5s ease;
+}
+.login-module-title[data-active='true'] .login-module-text::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-module-title,
+  .login-module-text::after {
+    transition-duration: 0.01ms !important;
+  }
+  .login-slide-bg,
+  .login-slide-title {
+    transition-duration: 0.01ms;
+    transform: none;
+  }
+}
+
+/* ── Giriş kartı: şüşə (glass) fon + fırlanan neon çərçivə ── */
+
+/* Neon xəttin bucağı animasiya oluna bilsin deyə */
+@property --login-neon-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.login-glass {
+  position: relative;
+  border-radius: 1.25rem;
+  /* Büllur effekti: yarımşəffaf fon + arxadakı şəbəkənin bulanması */
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0), rgba(0, 0, 0, 0.04));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(100%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--lg-light) 28%, transparent),
+    0 0 28px color-mix(in srgb, var(--lg-accent) 18%, transparent),
+    0 24px 60px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  isolation: isolate;
+}
+
+/* Çərçivə üzrə fırlanan neon işıq (yalnız kənar xətt — mask ilə ortası kəsilir) */
+.login-glass::before,
+.login-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--login-neon-angle),
+    transparent 0%,
+    transparent 55%,
+    var(--lg-accent) 68%,
+    var(--lg-highlight) 74%,
+    var(--lg-deep) 84%,
+    transparent 94%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: login-neon-spin 12s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+/* Eyni xəttin bulanmış nüsxəsi — neon "parıltısı" */
+.login-glass::after {
+  padding: 2px;
+  filter: blur(8px);
+  opacity: 0.85;
+}
+
+@keyframes login-neon-spin {
+  to {
+    --login-neon-angle: 360deg;
+  }
+}
+
+/* Sahə fokusda olanda neon parıltı */
+.login-field:focus-within {
+  border-color: color-mix(in srgb, var(--lg-accent) 85%, transparent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--lg-accent) 15%, transparent),
+    0 0 18px color-mix(in srgb, var(--lg-accent) 25%, transparent);
+}
+
+/* Brauzerin avtomatik doldurma fonu tünd kartda ağ görünməsin */
+.login-field input:-webkit-autofill,
+.login-field input:-webkit-autofill:hover,
+.login-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  transition: background-color 9999s ease-out 10s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-glass::before,
+  .login-glass::after {
+    animation: none;
+  }
+}/* ── Uğurlu girişdən sonra keçid ekranı ──
+   Zaman xətti (cəmi ~2.25s, LOGIN_TRANSITION_MS ilə eyni):
+     0      → 0.7s   sol panelin rəngində pərdə düymədən dairəvi, yumşaq açılıb ekranı örtür
+     0.38s  → 1.25s  modulun adı söz-söz aşağıdan qalxır
+     1.05s  → 1.5s   altında neon xətt uzanır
+     1.2s   → 1.65s  xəttin altında departamentin adı görünür
+     1.5s   → 1.65s  yazı tam görünür və qısa müddət ekranda sabit qalır
+     1.65s  → 2.25s  yazı yayılıb bulanaraq yox olur → səhifəyə keçid */
+
+.login-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background-color: #2b1e12;
+  background-size: cover;
+  background-position: center;
+  clip-path: circle(0px at var(--origin-x, 50%) var(--origin-y, 50%));
+  animation: login-transition-reveal 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes login-transition-reveal {
+  to {
+    clip-path: circle(150vmax at var(--origin-x, 50%) var(--origin-y, 50%));
+  }
+}
+
+/* Mərkəzdə yumşaq işıq */
+.login-transition::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(40rem, 90vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tr-accent, #e9c98f) 18%, transparent), transparent 65%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.login-transition__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+  animation: login-transition-exit 0.6s cubic-bezier(0.45, 0, 0.55, 1) 1.65s forwards;
+}
+
+.login-transition__title {
+  max-width: 52rem;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.25rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--tr-accent, #e9c98f) 45%, transparent);
+}
+
+.login-transition__word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.6em);
+  filter: blur(6px);
+  animation: login-transition-word 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  /* gecikmə hər söz üçün inline style ilə verilir (--delay) */
+  animation-delay: var(--delay, 0s);
+}
+@keyframes login-transition-word {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.login-transition__line {
+  height: 2px;
+  width: min(18rem, 60vw);
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--tr-accent, #e9c98f), var(--tr-highlight, #fff3d6), var(--tr-deep, #c9954e), transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tr-accent, #e9c98f) 70%, transparent);
+  transform: scaleX(0);
+  animation: login-transition-line 0.45s ease-out 1.05s forwards;
+}
+@keyframes login-transition-line {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Xəttin altında: "2026 DƏDKR PHŞ - ... Departamenti" */
+.login-transition__footer {
+  margin: 0;
+  max-width: 40rem;
+  color: rgba(224, 242, 254, 0.7);
+  font-size: clamp(0.75rem, 1.1vw, 0.95rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: login-transition-footer 0.45s ease-out 1.2s forwards;
+}
+@keyframes login-transition-footer {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes login-transition-exit {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+    letter-spacing: 0.12em;
+    filter: blur(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-transition {
+    clip-path: none;
+    animation: none;
+  }
+  .login-transition__word,
+  .login-transition__line,
+  .login-transition__footer {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .login-transition__content {
+    animation-duration: 0.01ms;
+  }
+}

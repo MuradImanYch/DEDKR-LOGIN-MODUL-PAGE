@@ -1,0 +1,93 @@
+/* Login səhifəsinin sağ panelində, modul adlarının altında duran köməkçi.
+   Balon robotun sağ tərəfindədir (oxu robota baxır). */
+.lr-root {
+  position: relative;
+  width: 150px;
+  height: 172px;
+  margin-top: 28px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+/* alçaq ekranlarda kiçilir — altdakı footer-ə çatmasın */
+@media (max-height: 820px) {
+  .lr-root {
+    width: 120px;
+    height: 138px;
+    margin-top: 18px;
+  }
+}
+@media (max-height: 700px) {
+  .lr-root {
+    display: none;
+  }
+}
+
+.lr-img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  transform: translateX(-50%) scale(0.86) rotate(-6deg);
+  opacity: 0;
+  transition:
+    opacity 0.55s ease,
+    transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 10px 14px rgba(15, 45, 79, 0.18));
+}
+.lr-img.is-active {
+  opacity: 1;
+  transform: translateX(-50%) scale(1) rotate(0deg);
+}
+.lr-img > .mascot {
+  display: block;
+  width: 100%;
+}
+
+.lr-bubble {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 22%;
+  width: max-content;
+  max-width: 200px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: #0f2d4f;
+  color: #e6eef8;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: 0 10px 24px -12px rgba(15, 45, 79, 0.55);
+  animation: lr-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.lr-bubble::after {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 14px;
+  border: 7px solid transparent;
+  border-right-color: #0f2d4f;
+}
+.lr-bubble__name {
+  display: block;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+@keyframes lr-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lr-bubble {
+    animation: none;
+  }
+  .lr-img {
+    transition: opacity 0.3s ease;
+  }
+}

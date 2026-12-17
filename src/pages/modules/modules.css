@@ -1,0 +1,178 @@
+/* ── Modul seçimi səhifəsi ──
+   Hər kartın öz rəng dəsti var (data-tone): arxiv — qızılı, ümumi sərhədlər — yaşıl.
+   Login səhifəsindəki slaydlarla eyni rənglərdir. */
+
+@property --module-neon-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.module-card {
+  --tone-accent: #e9c98f;
+  --tone-light: #f6e7c8;
+  --tone-deep: #c9954e;
+  --tone-highlight: #fff3d6;
+  --tone-text: #2b1e12;
+  --tone-shade: 43, 30, 18;
+  isolation: isolate;
+  background-color: rgb(var(--tone-shade));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--tone-light) 30%, transparent),
+    0 24px 50px -24px rgba(15, 45, 79, 0.45);
+  transform: translateY(0);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s ease;
+  opacity: 0;
+  animation: modules-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s) forwards;
+  cursor: pointer;
+}
+.module-card[data-tone='boundaries'] {
+  --tone-accent: #b7da8a;
+  --tone-light: #e6f3d3;
+  --tone-deep: #5f9238;
+  --tone-highlight: #f2fbe4;
+  --tone-text: #13230a;
+  --tone-shade: 10, 26, 18;
+}
+
+.module-card:hover,
+.module-card:focus-visible {
+  transform: translateY(-6px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--tone-accent) 55%, transparent),
+    0 0 36px color-mix(in srgb, var(--tone-accent) 28%, transparent),
+    0 34px 60px -24px rgba(15, 45, 79, 0.55);
+  outline: none;
+}
+
+/* fon şəkli */
+.module-card__image {
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: scale(1.02);
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.module-card:hover .module-card__image,
+.module-card:focus-visible .module-card__image {
+  transform: scale(1.09);
+}
+
+/* yuxarıda yüngül, aşağıda tünd örtük — şüşə panel və ağ yazı oxunaqlı olsun */
+.module-card__shade {
+  background:
+    linear-gradient(180deg, rgba(var(--tone-shade), 0.35) 0%, rgba(var(--tone-shade), 0.12) 35%, rgba(var(--tone-shade), 0.78) 100%);
+  transition: background-color 0.45s ease;
+}
+
+/* çərçivə üzrə fırlanan neon xətt — yalnız üzərinə gələndə görünür */
+.module-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--module-neon-angle),
+    transparent 0%,
+    transparent 55%,
+    var(--tone-accent) 68%,
+    var(--tone-highlight) 74%,
+    var(--tone-deep) 84%,
+    transparent 94%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: module-neon-spin 6s linear infinite;
+  pointer-events: none;
+}
+.module-card:hover::before,
+.module-card:focus-visible::before {
+  opacity: 1;
+}
+@keyframes module-neon-spin {
+  to {
+    --module-neon-angle: 360deg;
+  }
+}
+
+.module-card__number {
+  color: var(--tone-light);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.module-card__rule {
+  background: color-mix(in srgb, var(--tone-light) 70%, transparent);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.module-card:hover .module-card__rule {
+  width: 4.5rem;
+}
+
+/* şüşə panel */
+.module-card__panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.12));
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--tone-light) 22%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.module-card__icon {
+  color: var(--tone-accent);
+  background: color-mix(in srgb, var(--tone-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-accent) 40%, transparent);
+}
+.module-card__desc {
+  color: color-mix(in srgb, var(--tone-light) 82%, transparent);
+}
+.module-card__cta {
+  color: var(--tone-light);
+}
+.module-card__arrow {
+  color: var(--tone-text);
+  background: linear-gradient(135deg, var(--tone-highlight), var(--tone-deep));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tone-accent) 40%, transparent);
+}
+
+/* səhifə açılanda: başlıq və kartlar aşağıdan yumşaq qalxır */
+.modules-enter {
+  opacity: 0;
+  animation: modules-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s) forwards;
+}
+@keyframes modules-enter {
+  /* transform yox, translate — hover-dakı transform ilə toqquşmasın */
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .module-card,
+  .modules-enter {
+    animation: none;
+    opacity: 1;
+  }
+  .module-card,
+  .module-card__image,
+  .module-card__rule {
+    transition: none;
+  }
+  .module-card::before {
+    animation: none;
+  }
+}
